@@ -152,6 +152,7 @@ ul{margin:0;padding:0;list-style:none}
 .hero__video{
   position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover;
+  background:#fff;
   transform:scale(1.06);
   animation:heroZoom 7s var(--ease) forwards;
 }
