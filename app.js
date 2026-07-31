@@ -118,3 +118,91 @@
     items.forEach(function(el){ el.classList.add('in'); });
   }
 })();
+
+/* ─────────────────────────────────────────────
+   ÖZEL KAYDIRMA ÇUBUĞU
+   Tarayıcının klasik scrollbar'ı CSS ile tamamen
+   gizli (bkz. style.css); genişlik ayırmadığı için
+   açılıp kapandığında sayfa asla sıkışmaz. Bunun
+   yerine burada, sayfanın üzerinde sabit duran
+   (position:fixed) bir çubuk sürülüyor.
+   ───────────────────────────────────────────── */
+(function(){
+  'use strict';
+
+  var wrap  = document.getElementById('oscroll');
+  var thumb = document.getElementById('oscroll-thumb');
+  if (!wrap || !thumb) return;
+
+  var dragging = false, dragStartY = 0, dragStartScroll = 0, ticking = false;
+
+  function docHeight(){
+    var d = document.documentElement, b = document.body;
+    return Math.max(d.scrollHeight, b.scrollHeight);
+  }
+
+  function render(){
+    var vh = window.innerHeight;
+    var dh = docHeight();
+    if (dh <= vh + 1) { wrap.style.visibility = 'hidden'; return; }
+    wrap.style.visibility = 'visible';
+
+    var thumbH = Math.max(36, vh * (vh / dh));
+    var maxThumbTop = vh - thumbH;
+    var maxScroll = dh - vh;
+    var ratio = maxScroll > 0 ? (window.scrollY || document.documentElement.scrollTop) / maxScroll : 0;
+
+    thumb.style.height = thumbH + 'px';
+    thumb.style.top = (maxThumbTop * ratio) + 'px';
+  }
+
+  function onScroll(){
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function(){ render(); ticking = false; });
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', render);
+  window.addEventListener('load', render);
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(render).observe(document.body);
+  }
+
+  /* Çubuğu sürükle */
+  thumb.addEventListener('pointerdown', function(e){
+    dragging = true;
+    dragStartY = e.clientY;
+    dragStartScroll = window.scrollY;
+    thumb.classList.add('is-dragging');
+    thumb.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  window.addEventListener('pointermove', function(e){
+    if (!dragging) return;
+    var vh = window.innerHeight, dh = docHeight();
+    var thumbH = thumb.offsetHeight;
+    var maxThumbTop = vh - thumbH;
+    var maxScroll = dh - vh;
+    var scrollDelta = maxThumbTop > 0 ? ((e.clientY - dragStartY) / maxThumbTop) * maxScroll : 0;
+    window.scrollTo(0, dragStartScroll + scrollDelta);
+  });
+  window.addEventListener('pointerup', function(){
+    if (!dragging) return;
+    dragging = false;
+    thumb.classList.remove('is-dragging');
+  });
+
+  /* İzin şeridine tıklayınca o noktaya atla */
+  wrap.addEventListener('pointerdown', function(e){
+    if (e.target === thumb) return;
+    var vh = window.innerHeight, dh = docHeight();
+    var thumbH = thumb.offsetHeight;
+    var maxThumbTop = vh - thumbH;
+    var targetTop = Math.min(Math.max(e.clientY - thumbH / 2, 0), maxThumbTop);
+    var ratio = maxThumbTop > 0 ? targetTop / maxThumbTop : 0;
+    window.scrollTo({ top: ratio * (dh - vh), behavior: 'smooth' });
+  });
+
+  render();
+})();
