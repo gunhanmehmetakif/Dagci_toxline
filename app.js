@@ -120,43 +120,78 @@
 })();
 
 /* ─────────────────────────────────────────────
-   ÖZEL KAYDIRMA ÇUBUĞU
+   KAYDIRMA ÇUBUĞU
    Tarayıcının klasik scrollbar'ı CSS ile tamamen
    gizli (bkz. style.css); genişlik ayırmadığı için
    açılıp kapandığında sayfa asla sıkışmaz. Bunun
    yerine burada, sayfanın üzerinde sabit duran
-   (position:fixed) bir çubuk sürülüyor.
+   (position:fixed) ince bir ray sürülüyor.
    ───────────────────────────────────────────── */
 (function(){
   'use strict';
 
-  var wrap  = document.getElementById('oscroll');
+  var rail  = document.getElementById('oscroll');
   var thumb = document.getElementById('oscroll-thumb');
-  if (!wrap || !thumb) return;
+  if (!rail || !thumb) return;
 
-  var dragging = false, dragStartY = 0, dragStartScroll = 0, ticking = false;
+  var MIN_THUMB = 40;   /* tutulabilir en küçük yükseklik */
+  var IDLE_MS   = 900;  /* kaydırma bitince sönümlenme süresi */
+
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  /* Rayın açık renge dönmesi gereken koyu zeminli bölümler */
+  var darkZones = document.querySelectorAll('.hero,.ticker,.dark,.phero,.finale,.foot');
+
+  var dragging = false, dragStartY = 0, dragStartScroll = 0;
+  var ticking = false, idleTimer = 0;
+  var thumbH = MIN_THUMB, maxThumbTop = 0, maxScroll = 0;
 
   function docHeight(){
     var d = document.documentElement, b = document.body;
     return Math.max(d.scrollHeight, b.scrollHeight);
   }
 
+  /* Ölçüleri tazele; sayfa kaydırılamıyorsa rayı gizle */
+  function measure(){
+    var vh = window.innerHeight, dh = docHeight();
+    if (dh <= vh + 1) { rail.style.visibility = 'hidden'; return false; }
+    rail.style.visibility = 'visible';
+    thumbH      = Math.max(MIN_THUMB, Math.round(vh * (vh / dh)));
+    maxThumbTop = vh - thumbH;
+    maxScroll   = dh - vh;
+    return true;
+  }
+
+  /* Çubuğun tam arkasındaki bölüm koyu mu? Ray rengini ona göre çevir. */
+  function syncTone(thumbTop){
+    var mid = thumbTop + thumbH / 2, dark = false, r;
+    for (var i = 0; i < darkZones.length; i++) {
+      r = darkZones[i].getBoundingClientRect();
+      if (mid >= r.top && mid <= r.bottom) { dark = true; break; }
+    }
+    if (dark) rail.setAttribute('data-tone', 'dark');
+    else rail.removeAttribute('data-tone');
+  }
+
   function render(){
-    var vh = window.innerHeight;
-    var dh = docHeight();
-    if (dh <= vh + 1) { wrap.style.visibility = 'hidden'; return; }
-    wrap.style.visibility = 'visible';
-
-    var thumbH = Math.max(36, vh * (vh / dh));
-    var maxThumbTop = vh - thumbH;
-    var maxScroll = dh - vh;
-    var ratio = maxScroll > 0 ? (window.scrollY || document.documentElement.scrollTop) / maxScroll : 0;
-
+    if (!measure()) return;
+    var y = window.scrollY || document.documentElement.scrollTop;
+    /* Lastik bant (overscroll) etkisinde çubuk raydan taşmasın */
+    var ratio = maxScroll > 0 ? Math.min(Math.max(y / maxScroll, 0), 1) : 0;
+    var top = maxThumbTop * ratio;
     thumb.style.height = thumbH + 'px';
-    thumb.style.top = (maxThumbTop * ratio) + 'px';
+    thumb.style.top = top + 'px';
+    syncTone(top);
+  }
+
+  /* Kaydırma sürerken ray belirginleşir, durunca geri sönümlenir */
+  function flagActive(){
+    rail.classList.add('is-active');
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function(){ rail.classList.remove('is-active'); }, IDLE_MS);
   }
 
   function onScroll(){
+    flagActive();
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(function(){ render(); ticking = false; });
@@ -169,39 +204,38 @@
     new ResizeObserver(render).observe(document.body);
   }
 
-  /* Çubuğu sürükle */
+  /* Sürüklerken html'in "smooth" davranışı kapatılmalı; açık kalırsa
+     her scrollTo animasyona girer ve çubuk imleci geriden takip eder. */
+  function setDrag(on){
+    dragging = on;
+    thumb.classList.toggle('is-dragging', on);
+    document.body.classList.toggle('is-railing', on);
+    document.documentElement.style.scrollBehavior = on ? 'auto' : '';
+  }
+
   thumb.addEventListener('pointerdown', function(e){
-    dragging = true;
+    if (!measure()) return;
     dragStartY = e.clientY;
     dragStartScroll = window.scrollY;
-    thumb.classList.add('is-dragging');
+    setDrag(true);
     thumb.setPointerCapture(e.pointerId);
     e.preventDefault();
   });
   window.addEventListener('pointermove', function(e){
     if (!dragging) return;
-    var vh = window.innerHeight, dh = docHeight();
-    var thumbH = thumb.offsetHeight;
-    var maxThumbTop = vh - thumbH;
-    var maxScroll = dh - vh;
-    var scrollDelta = maxThumbTop > 0 ? ((e.clientY - dragStartY) / maxThumbTop) * maxScroll : 0;
-    window.scrollTo(0, dragStartScroll + scrollDelta);
+    var delta = maxThumbTop > 0 ? ((e.clientY - dragStartY) / maxThumbTop) * maxScroll : 0;
+    window.scrollTo(0, Math.min(Math.max(dragStartScroll + delta, 0), maxScroll));
   });
-  window.addEventListener('pointerup', function(){
-    if (!dragging) return;
-    dragging = false;
-    thumb.classList.remove('is-dragging');
-  });
+  function endDrag(){ if (dragging) setDrag(false); }
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
 
-  /* İzin şeridine tıklayınca o noktaya atla */
-  wrap.addEventListener('pointerdown', function(e){
-    if (e.target === thumb) return;
-    var vh = window.innerHeight, dh = docHeight();
-    var thumbH = thumb.offsetHeight;
-    var maxThumbTop = vh - thumbH;
+  /* Boş şeride tıklayınca o noktaya git */
+  rail.addEventListener('pointerdown', function(e){
+    if (e.target === thumb || !measure()) return;
     var targetTop = Math.min(Math.max(e.clientY - thumbH / 2, 0), maxThumbTop);
     var ratio = maxThumbTop > 0 ? targetTop / maxThumbTop : 0;
-    window.scrollTo({ top: ratio * (dh - vh), behavior: 'smooth' });
+    window.scrollTo({ top: ratio * maxScroll, behavior: reduce ? 'auto' : 'smooth' });
   });
 
   render();
