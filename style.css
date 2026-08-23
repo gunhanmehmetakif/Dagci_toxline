@@ -630,7 +630,10 @@ body.is-railing{user-select:none;-webkit-user-select:none;cursor:grabbing}
   .certs{grid-template-columns:repeat(5,1fr)}
   .cert:last-child{grid-column:auto}
   .foot__grid{grid-template-columns:1.6fr 1fr 1fr 1fr}
-  .timeline{grid-template-columns:repeat(3,1fr)}
+  /* Sütun sayısı kart sayısına eşit olmalı; fazla sütun panoda boş bir
+     hücre (delik) bırakır. Zaman çizelgesine kart eklenirse burayı da
+     güncelleyin. Şu an: 2 kart. */
+  .timeline{grid-template-columns:repeat(2,1fr)}
   .why{grid-template-columns:repeat(2,1fr)}
 }
 @media (min-width:900px){
