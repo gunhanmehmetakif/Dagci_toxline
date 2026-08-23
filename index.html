@@ -40,10 +40,17 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="icon" href="favicon.png" sizes="256x256">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 
+<!-- Hero posteri LCP öğesidir; CSS beklemeden indirilsin. Poster, videonun son
+     karesindeki kompozisyon: otomatik oynatma engellenirse bile ziyaretçi ilk
+     anda ürünleri görür. Aynı görsel sayfanın altında tekrar kullanıldığı için
+     ikinci bir indirme oluşturmaz.
+     NOT: Bu görseldeki etiketler eski ambalaj (çay 160gr, macun 560gr); güncel
+     gramajlar 100 gr ve 450 gr. Fotoğraf yenilendiğinde aynı adla değiştirilmeli. -->
+<link rel="preload" href="dagci-doga.webp" as="image" fetchpriority="high">
 <link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/fraunces-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
 
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 
 <script type="application/ld+json">
 {
@@ -220,10 +227,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
 
 <script>
-/* Açılış perdesini JS varken uygula — JS kapalıysa içerik hep görünür kalır. */
+/* Açılış perdesini JS varken uygula — JS kapalıysa içerik hep görünür kalır.
+   Perdeyi normalde app.js kaldırır; app.js hiç yüklenmezse sayfa kilitli
+   kalmasın diye perdeyi bu betik de kendi emniyet süresiyle kaldırır. */
 (function(){
   var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
-  if (!rm) document.body.classList.add('intro');
+  if (rm) return;
+  document.body.classList.add('intro');
+  setTimeout(function(){ document.body.classList.remove('intro'); }, 3000);
 })();
 </script>
 
@@ -234,7 +245,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- ═══ NAV ═══ -->
 <nav class="nav" id="nav" data-mode="over" aria-label="Ana menü">
   <div class="nav__in">
-    <a href="index.html" class="brand" aria-label="Dağcı Doğal ana sayfa">
+    <a href="/" class="brand" aria-label="Dağcı Doğal ana sayfa">
       <img src="dagci-logo-cream.webp" class="brand__img brand__img--mono" alt="Dağcı Doğal">
       <img src="dagci-logo.webp" class="brand__img brand__img--color" alt="">
     </a>
@@ -251,7 +262,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </button>
   </div>
   <div class="drawer" id="drawer">
-    <a href="index.html" class="brand" style="margin-bottom:.6rem" aria-label="Dağcı Doğal ana sayfa">
+    <a href="/" class="brand" style="margin-bottom:.6rem" aria-label="Dağcı Doğal ana sayfa">
       <img src="dagci-logo.webp" class="brand__img" alt="Dağcı Doğal">
     </a>
     <a href="#urunler">Ürünler</a>
@@ -268,7 +279,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- ═══ HERO — TAM EKRAN VİDEO ═══ -->
 <section class="hero">
   <video class="hero__video" id="hero-video" autoplay muted loop playsinline preload="auto"
-         poster="dagci-hero-poster.webp" width="1280" height="720"
+         poster="dagci-doga.webp" width="1280" height="720"
          aria-label="Dağcı Doğal Toxline tanıtım filmi">
     <source src="dagci-hero.mp4" type="video/mp4">
   </video>
@@ -324,9 +335,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <span class="eyebrow plate" style="color:var(--moss);margin-bottom:1.5rem">Hikâyemiz</span>
       <h2 class="h2"><span class="plate">Acele etmeyen bir <span class="serif-em">üretim.</span></span></h2>
       <p class="lead muted"><span class="plate">
-        Toxline, geleneksel yöntemlerle uzun sürede fermente edilir. Hız için filtrelenmez,
-        raf ömrü için pastörize edilmez. Şişeye giren şey, doğanın bıraktığı hâliyle kalır —
-        sirke anası, canlı enzimleri ve tortusuyla birlikte.
+        Toxline Sandaloz Sakızlı Yeşil Elma Sirkesi, geleneksel yöntemlerle uzun sürede
+        fermente edilir. Hız için filtrelenmez, raf ömrü için pastörize edilmez. Şişeye
+        giren şey, doğanın bıraktığı hâliyle kalır — sirke anası, canlı enzimleri ve
+        tortusuyla birlikte.
       </span></p>
     </div>
   </div>
@@ -350,7 +362,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <img src="toxline-sandaloz-sakizli-yesil-elma-sirkesi-500ml.webp" alt="Toxline Sandaloz Sakızlı Yeşil Elma Sirkesi 500 mL cam şişe — Dağcı Doğal Ürünler" loading="lazy" width="211" height="1000">
         </div>
         <div class="card__body">
-          <h3 class="h3">Yeşil Elma Sirkesi</h3>
+          <h3 class="h3">Sandaloz Sakızlı Yeşil Elma Sirkesi</h3>
           <p>Filtresiz, sirke anasıyla birlikte şişelenen doğal fermente sirke. Bir bardak ılık suya karıştırarak.</p>
           <span class="card__link">Ürünü incele
             <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M1 7h11M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -364,7 +376,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <img src="toxline-sandaloz-sakizli-cay-100gr.webp" alt="Toxline Sandaloz Sakızlı Çay 100 gr cam kavanoz — Dağcı Doğal Ürünler" loading="lazy" width="480" height="1000">
         </div>
         <div class="card__body">
-          <h3 class="h3">Sakızlı Çay</h3>
+          <h3 class="h3">Sandaloz Sakızlı Çay</h3>
           <p>Sıcak suyla demlenen hafif bitkisel karışım. Gün içinde sıcak bir rutin arayanlar için.</p>
           <span class="card__link">Ürünü incele
             <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M1 7h11M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -378,7 +390,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <img src="toxline-sandaloz-sakizli-macun-450gr.webp" alt="Toxline Sandaloz Sakızlı Macun 450 gr cam kavanoz — Dağcı Doğal Ürünler" loading="lazy" width="519" height="1000">
         </div>
         <div class="card__body">
-          <h3 class="h3">Sakızlı Macun</h3>
+          <h3 class="h3">Sandaloz Sakızlı Macun</h3>
           <p>Kaşıkla tüketime hazır yoğun kıvam. Sirkeyi sevmeyenler için pratik ve tatlımsı alternatif — aynı sandaloz sakızlı temel.</p>
           <span class="card__link">Ürünü incele
             <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M1 7h11M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -595,7 +607,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </span>
 </a>
 
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 
 </body>
 </html>

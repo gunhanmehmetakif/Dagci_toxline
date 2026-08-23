@@ -254,14 +254,22 @@
   var stored = null;
   try { stored = localStorage.getItem(KEY); } catch(e){}
 
+  /* GTM, onay komutunu yalnızca gtag()'in ürettiği arguments nesnesinden okur.
+     Düz dizi (dataLayer.push(['consent',...])) sessizce yok sayılır — o yüzden
+     <head>'te tanımlı global gtag() üzerinden gönderiyoruz. */
   function pushConsent(state){
-    window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push(['consent', 'update', {
+    var cfg = {
       analytics_storage: state,
       ad_storage: state,
       ad_user_data: state,
       ad_personalization: state
-    }]);
+    };
+    if (typeof window.gtag === 'function') {
+      window.gtag('consent', 'update', cfg);
+    } else {
+      window.dataLayer = window.dataLayer || [];
+      (function(){ window.dataLayer.push(arguments); })('consent', 'update', cfg);
+    }
   }
 
   /* Gizlilik sayfasındaki "tercihimi değiştir" butonu: kayıtlı tercihi
@@ -289,6 +297,9 @@
     '<button type="button" class="btn btn--ghost" data-act="reject">Reddet</button>' +
     '</div>';
   document.body.appendChild(bar);
+  /* Dar ekranda banner tam genişlik kaplar ve WhatsApp balonu "Reddet"in
+     üstüne biner; banner açıkken balonu gizlemek için işaret bırakıyoruz. */
+  document.body.classList.add('has-cookiebar');
 
   bar.addEventListener('click', function(e){
     var act = e.target && e.target.getAttribute && e.target.getAttribute('data-act');
@@ -297,5 +308,6 @@
     pushConsent(state);
     try { localStorage.setItem(KEY, state); } catch(err){}
     bar.remove();
+    document.body.classList.remove('has-cookiebar');
   });
 })();

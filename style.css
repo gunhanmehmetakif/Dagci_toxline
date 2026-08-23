@@ -472,6 +472,9 @@ body.intro .wa{opacity:0;transform:translateY(14px) scale(.9);pointer-events:non
 @media (max-width:560px){
   .wa{height:52px;padding:0 .95rem}
   .wa__t small{display:none}
+  /* Bu genişlikte çerez bandı tam genişlik kaplar ve balon "Reddet"in sağ
+     ucuna biner (balon z-index 10000, bant 9998). Bant kapanınca geri gelir. */
+  body.has-cookiebar .wa{opacity:0;transform:translateY(14px) scale(.9);pointer-events:none}
 }
 
 /* ═══════════ ÇEREZ ONAYI ═══════════ */
