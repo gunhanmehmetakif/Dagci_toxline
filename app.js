@@ -240,3 +240,62 @@
 
   render();
 })();
+
+/* ─────────────────────────────────────────────
+   ÇEREZ ONAYI
+   Google Consent Mode ile çalışır: <head>'teki varsayılan
+   'denied' durumu, "Kabul Et"e basınca 'granted'e güncellenir;
+   tercih localStorage'da kalıcı tutulur, banner bir daha çıkmaz.
+   ───────────────────────────────────────────── */
+(function(){
+  'use strict';
+
+  var KEY = 'toxline-cerez-onay';
+  var stored = null;
+  try { stored = localStorage.getItem(KEY); } catch(e){}
+
+  function pushConsent(state){
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(['consent', 'update', {
+      analytics_storage: state,
+      ad_storage: state,
+      ad_user_data: state,
+      ad_personalization: state
+    }]);
+  }
+
+  /* Gizlilik sayfasındaki "tercihimi değiştir" butonu: kayıtlı tercihi
+     siler ve sayfayı yeniler, banner tekrar sorar. */
+  var resetBtn = document.querySelector('[data-cerez-sifirla]');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', function(){
+      try { localStorage.removeItem(KEY); } catch(e){}
+      location.reload();
+    });
+  }
+
+  if (stored === 'granted') { pushConsent('granted'); return; }
+  if (stored === 'denied')  { return; }
+
+  var bar = document.createElement('div');
+  bar.className = 'cookiebar';
+  bar.setAttribute('role', 'dialog');
+  bar.setAttribute('aria-label', 'Çerez tercihi');
+  bar.innerHTML =
+    '<p>Ziyaret istatistiklerini ölçmek için çerez kullanıyoruz. Detaylar: ' +
+    '<a href="/gizlilik.html">Gizlilik Politikası</a>.</p>' +
+    '<div class="cookiebar__row">' +
+    '<button type="button" class="btn btn--light" data-act="accept">Kabul Et</button>' +
+    '<button type="button" class="btn btn--ghost" data-act="reject">Reddet</button>' +
+    '</div>';
+  document.body.appendChild(bar);
+
+  bar.addEventListener('click', function(e){
+    var act = e.target && e.target.getAttribute && e.target.getAttribute('data-act');
+    if (!act) return;
+    var state = act === 'accept' ? 'granted' : 'denied';
+    pushConsent(state);
+    try { localStorage.setItem(KEY, state); } catch(err){}
+    bar.remove();
+  });
+})();

@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Görsellerin taranmasına izin verilir — Google Görseller'de çıkabilmesi için gerekli
+User-agent: Googlebot-Image
+Allow: /
+
+Sitemap: https://toxline.com.tr/sitemap.xml

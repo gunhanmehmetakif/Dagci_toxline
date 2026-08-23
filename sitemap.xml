@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://toxline.com.tr/</loc>
+    <lastmod>2026-08-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://toxline.com.tr/toxline-sandaloz-sakizli-yesil-elma-sirkesi-500ml.webp</image:loc>
+      <image:title>Toxline Sandaloz Sakızlı Yeşil Elma Sirkesi 500 mL</image:title>
+      <image:caption>Filtresiz, pastörize edilmemiş, sirke anasıyla şişelenen sandaloz sakızlı yeşil elma sirkesi.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://toxline.com.tr/toxline-sandaloz-sakizli-cay-100gr.webp</image:loc>
+      <image:title>Toxline Sandaloz Sakızlı Çay 100 gr</image:title>
+      <image:caption>Sıcak suyla demlenen sandaloz sakızlı bitkisel çay karışımı.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://toxline.com.tr/toxline-sandaloz-sakizli-macun-450gr.webp</image:loc>
+      <image:title>Toxline Sandaloz Sakızlı Macun 450 gr</image:title>
+      <image:caption>Kaşıkla tüketime hazır, yoğun kıvamlı sandaloz sakızlı macun.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://toxline.com.tr/dagci-doga.webp</image:loc>
+      <image:title>Dağ manzarası önünde Toxline ürünleri</image:title>
+      <image:caption>Dağcı Doğal Ürünler Toxline serisi doğal ortamda.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://toxline.com.tr/og-image.jpg</image:loc>
+      <image:title>Toxline ürün ailesi</image:title>
+      <image:caption>Toxline sirke, çay ve macun bir arada.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://toxline.com.tr/hakkimizda.html</loc>
+    <lastmod>2026-08-23</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://toxline.com.tr/gizlilik.html</loc>
+    <lastmod>2026-08-23</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+</urlset>
